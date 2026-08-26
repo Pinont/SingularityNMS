@@ -23,6 +23,30 @@ repositories {
     maven("https://repo.papermc.io/repository/maven-public/")
 }
 
+// GitHub Packages: coordinates com.github.pinont:singularitynms:<version>
+// CI supplies GITHUB_ACTOR/GITHUB_TOKEN; local runs fall back to -PgithubActor/-PgithubToken
+// or a ~/.gradle/gradle.properties entry.
+publishing {
+    repositories {
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/Pinont/SingularityNMS")
+            credentials {
+                username = System.getenv("GITHUB_ACTOR") ?: findProperty("githubActor")?.toString()
+                password = System.getenv("GITHUB_TOKEN") ?: findProperty("githubToken")?.toString()
+            }
+        }
+    }
+    publications {
+        create<MavenPublication>("maven") {
+            from(components["java"]) // main + sources + javadoc jars (withSourcesJar/withJavadocJar above)
+            groupId = project.group.toString()
+            artifactId = "singularitynms"
+            version = project.version.toString()
+        }
+    }
+}
+
 dependencies {
     // Dev bundle includes paper-api AND mojang-mapped internals — do NOT add paper-api separately.
     paperweight.paperDevBundle("26.2.build.+")

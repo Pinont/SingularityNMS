@@ -1,5 +1,6 @@
 package com.github.pinont.singularitynms;
 
+import com.github.pinont.singularitynms.nbt.NbtCompound;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.ServerPlayer;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
@@ -42,6 +43,33 @@ public final class SingularityNMS {
      */
     public static ServerPlayer handle(org.bukkit.entity.Player player) {
         return ((CraftPlayer) player).getHandle();
+    }
+
+    // ------------------------------------------------------------------
+    // NBT layer
+    // ------------------------------------------------------------------
+
+    /**
+     * NBT view over an item's {@code minecraft:custom_data} component.
+     * Writes require write-back: {@code item = nbt(item).applyTo(item)} — Bukkit stacks
+     * are value copies, so the result must be placed back into its slot.
+     */
+    public static NbtCompound nbt(org.bukkit.inventory.ItemStack item) {
+        return NbtCompound.ofItemStack(item);
+    }
+
+    /**
+     * Full vanilla entity tag ({@code Entity.save(ValueOutput)}) — same shape chunk
+     * region files store. Passengers return an empty tag (vanilla saves them on their
+     * vehicle). Folia: run on the entity's owning thread.
+     */
+    public static NbtCompound nbt(org.bukkit.entity.Entity entity) {
+        return NbtCompound.ofEntity(entity);
+    }
+
+    /** Fresh empty compound, e.g. for building tags before {@link NbtCompound#applyTo}. */
+    public static NbtCompound nbt() {
+        return NbtCompound.empty();
     }
 
     /**

@@ -31,7 +31,13 @@ Set `JAVA_HOME` to the JDK 25 dir when running gradle commands manually.
 - `ServerVersion.java` — record of `{release, dataVersion}` via `Bukkit.getMinecraftVersion()` +
   `getDataVersion()`; dotted-numeric compare. Never parse package names (dead since 1.20.5).
 - `SingularityNMS.java` — static facade: `version()`, `handle(Player)`, `sendPacket(Player, Packet)`,
-  `broadcastTracked(Entity, Packet)`. Planned: advanced NBT read/write, pre-spawn entity builder.
+  `broadcastTracked(Entity, Packet)`, `nbt(ItemStack)` / `nbt(Entity)` / `nbt()`.
+- `nbt/NbtCompound.java` — typed view over `net.minecraft.nbt.CompoundTag`. Items read/write the
+  `minecraft:custom_data` component (`CustomData.copyTag()` / `CustomData.of()`); item writes MUST go
+  back through `applyTo(ItemStack)` (Bukkit stacks are value copies). Entities serialize via
+  `Entity.save(ValueOutput)` into `TagValueOutput.createWithContext(collector, entity.registryAccess())`;
+  passengers return empty (vanilla saves them on their vehicle). MC 26.x has NO plain
+  `ItemStack.save(CompoundTag)` anymore — codec/ValueInput-Output pipeline only.
 
 ## Hard rules
 1. Zero `net.minecraft.*` / CraftBukkit imports outside this repo.
@@ -42,7 +48,10 @@ Set `JAVA_HOME` to the JDK 25 dir when running gradle commands manually.
 5. No code from kangarko/Foundation (license-incompatible with MIT); architecture inspiration only.
 
 ## Known state / next steps
-- Facade skeleton compiles green on Paper 26.2 dev bundle (verified 2026-02-06).
-- Next capabilities queued: NBT access layer, pre-spawn entity construction, packet listener hooks.
-- Publishing pipeline (GitHub Packages) not yet wired into CI.
+- Facade + NBT layer compile green on Paper 26.2 dev bundle (verified 2026-02-06).
+- Publishing: GitHub Packages wired (`maven-publish` → maven.pkg.github.com/Pinont/SingularityNMS,
+  creds from GITHUB_ACTOR/GITHUB_TOKEN env with findProperty fallback); CI publishes on push to main
+  and `v*` tags (.github/workflows/build.yml `publish` job). GH Packages allows re-publishing
+  `-SNAPSHOT` versions but NOT release versions — bump `version` before tagging.
+- Next capabilities queued: pre-spawn entity construction, packet listener hooks, ListTag helpers.
 - Integration contract with SingularityLib TBD once lib v2 lands (bootstrap plugin model).
