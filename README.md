@@ -34,4 +34,4 @@ First run downloads/patches a dev bundle of the Paper server — expect a few mi
 
 Consumers get this via the bootstrap plugin model: SingularityLib depends on SingularityNMS,
 everything else goes through SingularityLib's API. Publishing target: GitHub Packages
-(`com.github.pinont:singularitynms`).
+(`io.github.pinont:singularitynms`).

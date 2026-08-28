@@ -21,13 +21,13 @@ MC 26.1+ servers are fully unobfuscated → Mojang-mapped output IS production-r
 ## Build & publish
 ```bash
 ./gradlew build        # JDK 25 toolchain (auto-provisioned); first run patches dev bundle (~1-2 min)
-./gradlew publish      # GitHub Packages (com.github.pinont:singularitynms)
+./gradlew publish      # GitHub Packages (io.github.pinont:singularitynms)
 ```
 Local toolchain on this machine: `~/dev-tools/jdk-*` + `~/dev-tools/gradle-9.7.1` (wrapper preferred).
 Set `JAVA_HOME` to the JDK 25 dir when running gradle commands manually.
 
 ## Code layout
-`com.github.pinont.singularitynms` (package root):
+`io.github.pinont.singularitynms` (package root):
 - `ServerVersion.java` — record of `{release, dataVersion}` via `Bukkit.getMinecraftVersion()` +
   `getDataVersion()`; dotted-numeric compare. Never parse package names (dead since 1.20.5).
 - `SingularityNMS.java` — static facade: `version()`, `handle(Player)`, `sendPacket(Player, Packet)`,
