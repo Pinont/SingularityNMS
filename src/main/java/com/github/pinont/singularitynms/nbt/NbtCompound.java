@@ -178,9 +178,21 @@ public final class NbtCompound {
         return handle.getCompound(key).map(NbtCompound::new).orElse(null);
     }
 
-    /** Nested compound view; creates and attaches an empty one when absent. */
+    /**
+     * Nested compound view; creates and attaches an empty one when absent
+     * (or when the stored value is not a compound).
+     *
+     * <p>Note: {@link CompoundTag#getCompoundOrEmpty(String)} returns a detached
+     * fresh tag without attaching it, which would silently drop every mutation done
+     * through the returned view. This implementation attaches explicitly instead.</p>
+     */
     public NbtCompound getOrCreateCompound(String key) {
-        return new NbtCompound(handle.getCompoundOrEmpty(key));
+        CompoundTag existing = handle.get(key) instanceof CompoundTag compound ? compound : null;
+        if (existing == null) {
+            existing = new CompoundTag();
+            handle.put(key, existing);
+        }
+        return new NbtCompound(existing);
     }
 
     public boolean contains(String key) {

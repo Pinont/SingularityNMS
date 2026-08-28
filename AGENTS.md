@@ -21,10 +21,26 @@ MC 26.1+ servers are fully unobfuscated → Mojang-mapped output IS production-r
 ## Build & publish
 ```bash
 ./gradlew build        # JDK 25 toolchain (auto-provisioned); first run patches dev bundle (~1-2 min)
+./gradlew test         # JUnit 5 unit tests (see Testing below)
 ./gradlew publish      # GitHub Packages (io.github.pinont:singularitynms)
 ```
 Local toolchain on this machine: `~/dev-tools/jdk-*` + `~/dev-tools/gradle-9.7.1` (wrapper preferred).
 Set `JAVA_HOME` to the JDK 25 dir when running gradle commands manually.
+
+## Testing
+Pure JUnit 5 unit tests run against the REAL Mojang-mapped `net.minecraft.*` classes from the
+dev bundle — no server, no MockBukkit.
+- `NbtCompoundTest` (29) — wrapper round-trips via the public `empty()`/`wrap(CompoundTag)` seams.
+- `ServerVersionTest` (10) — `compareRelease` ordering + `atLeast` gates (package-private static, same-package test).
+- Why NOT MockBukkit / headless server (both verified, both dead ends, 2026-02-06):
+  1. MockBukkit jar ships ZERO `org.bukkit.craftbukkit.*` internals (only `org.mockbukkit.*` mocks), so it
+     can't construct real NMS ItemStacks; `MockBukkit.mock()` also dies with
+     `RegistryKeyImpl[key=minecraft:attribute] ... not available yet` on this classpath.
+  2. `Bootstrap.bootStrap()` in a plain test JVM dies with `IllegalStateException: Game version not set`
+     (needs the server's own `SharedConstants.setGameVersion` bootstrap path).
+  Reproduce with `-Dsingularitynms.mockbukkit.probe=true` / `-Dsingularitynms.headless.enabled=true`
+  (both suites are Assumptions-skipped by default; `ItemNbtRoundTripTest` holds the factory/applyTo
+  coverage and should be flipped on if a headless bootstrap ever works).
 
 ## Code layout
 `io.github.pinont.singularitynms` (package root):
@@ -55,3 +71,6 @@ Set `JAVA_HOME` to the JDK 25 dir when running gradle commands manually.
   `-SNAPSHOT` versions but NOT release versions — bump `version` before tagging.
 - Next capabilities queued: pre-spawn entity construction, packet listener hooks, ListTag helpers.
 - Integration contract with SingularityLib TBD once lib v2 lands (bootstrap plugin model).
+- Known-fixed bug (2026-02-06): `getOrCreateCompound` used to delegate to
+  `CompoundTag.getCompoundOrEmpty`, which returns a DETACHED fresh tag — writes through the returned
+  view were silently lost. Now attaches explicitly; regression-tested.

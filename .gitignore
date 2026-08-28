@@ -2,6 +2,7 @@
 build/
 out/
 classes/
+logs/
 *.jar
 !gradle/wrapper/gradle-wrapper.jar
 .idea/

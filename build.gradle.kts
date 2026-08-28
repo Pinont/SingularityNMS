@@ -50,4 +50,28 @@ publishing {
 dependencies {
     // Dev bundle includes paper-api AND mojang-mapped internals — do NOT add paper-api separately.
     paperweight.paperDevBundle("26.2.build.+")
+
+    // Tests run against the real Mojang-mapped server classes from the dev bundle.
+    // NOTE: MockBukkit ships no craftbukkit internals and its mojang-mapped classes would
+    // clash with the dev bundle's server jar — this is why the suites below are pure-unit.
+    // (Re-evaluated 2026-02-06; see commit message.)
+    testImplementation(platform("org.junit:junit-bom:5.14.4"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+    // Probe only — see MockBukkitProbeTest. Disabled by default so test runs stay
+    // classpath-clean (MockBukkit's mapped classes conflict with the dev bundle).
+    testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v26.2:4.116.1")
+}
+
+tasks.test {
+    useJUnitPlatform()
+    testLogging {
+        events("passed", "skipped", "failed")
+    }
+    // Forward optional opt-in flags from the CLI into the test JVM:
+    //   -Dsingularitynms.headless.enabled=true  -> headless NMS round-trip suite
+    //   -Dsingularitynms.mockbukkit.probe=true  -> MockBukkit incompatibility probe
+    systemProperty("singularitynms.headless.enabled", System.getProperty("singularitynms.headless.enabled") ?: "false")
+    systemProperty("singularitynms.mockbukkit.probe", System.getProperty("singularitynms.mockbukkit.probe") ?: "false")
 }
