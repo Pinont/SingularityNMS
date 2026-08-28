@@ -54,6 +54,15 @@ public final class NbtCompound {
     }
 
     /**
+     * Exposes the underlying raw NMS tag for advanced consumers (e.g. this module's
+     * entity facade which loads tags onto entities). Mutations through the returned
+     * handle are visible to this view.
+     */
+    public CompoundTag raw() {
+        return handle;
+    }
+
+    /**
      * View over an item's {@code minecraft:custom_data} component.
      * Air stacks yield an empty (writable) view.
      */
@@ -239,12 +248,6 @@ public final class NbtCompound {
         nms.set(DataComponents.CUSTOM_DATA, CustomData.of(this.handle.copy()));
         return CraftItemStack.asBukkitCopy(nms);
     }
-
-    /** Raw NMS tag — the single sanctioned escape hatch for power users of this module. */
-    public CompoundTag raw() {
-        return handle;
-    }
-
     /** SNBT representation (debugging, logs, /data-style inspection). */
     public String asSnbt() {
         return handle.toString();
